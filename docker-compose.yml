@@ -1,0 +1,22 @@
+# One-command deploy: docker compose up -d
+# Make sure to create .env from .env.example first.
+
+services:
+  bot:
+    build: .
+    image: telegram-bot:latest
+    container_name: telegram-bot
+    restart: unless-stopped
+    environment:
+      - TG_BOT_TOKEN=${TG_BOT_TOKEN}
+      - TG_AUTHORIZED_CHAT_ID=${TG_AUTHORIZED_CHAT_ID:-0}
+      - PORT=5000
+    ports:
+      # Bind to localhost only — reverse proxy (nginx, Caddy, Traefik)
+      # is expected to terminate TLS and forward to this port.
+      - "127.0.0.1:5000:5000"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
